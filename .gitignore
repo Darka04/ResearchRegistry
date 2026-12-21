@@ -1,0 +1,22 @@
+# Сборка
+bin/
+obj/
+publish/
+TestResults/
+*.dll
+*.pdb
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Секреты и локальная конфигурация
+.env
+appsettings.*.local.json
+secrets.json
+
+# Системные файлы
+.DS_Store
+Thumbs.db
