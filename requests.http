@@ -1,0 +1,135 @@
+### Запросы для расширения REST Client (VS Code). Запустите API: dotnet run --project src/ResearchRegistry.Api
+@base = http://localhost:5080/api
+
+### ---- Авторы ----
+
+GET {{base}}/authors
+
+###
+GET {{base}}/authors/1
+
+###
+GET {{base}}/authors/1/stats
+
+###
+POST {{base}}/authors
+Content-Type: application/json
+
+{
+  "fullName": "Иван Петров",
+  "affiliation": "КазНУ им. аль-Фараби",
+  "orcid": "0000-0001-2345-6789"
+}
+
+###
+PUT {{base}}/authors/1
+Content-Type: application/json
+
+{
+  "fullName": "Анна Смирнова",
+  "affiliation": "Назарбаев Университет",
+  "orcid": "0000-0002-1825-0097"
+}
+
+###
+DELETE {{base}}/authors/4
+
+### Ошибка валидации: слишком короткое имя и неверный ORCID -> 400
+POST {{base}}/authors
+Content-Type: application/json
+
+{
+  "fullName": "А",
+  "orcid": "123"
+}
+
+### ---- Публикации ----
+
+GET {{base}}/publications
+
+###
+GET {{base}}/publications?search=цитир&year=2018&page=1&pageSize=10
+
+###
+GET {{base}}/publications/1
+
+###
+POST {{base}}/publications
+Content-Type: application/json
+
+{
+  "title": "Новая научная работа",
+  "abstract": "Краткая аннотация.",
+  "year": 2025,
+  "doi": "10.1000/demo.1",
+  "journal": "Demo Journal",
+  "authorIds": [1, 2]
+}
+
+###
+PUT {{base}}/publications/5
+Content-Type: application/json
+
+{
+  "title": "Новая научная работа (исправленная)",
+  "year": 2025,
+  "doi": "10.1000/demo.1",
+  "authorIds": [1]
+}
+
+###
+DELETE {{base}}/publications/5
+
+### Несуществующий автор -> 400
+POST {{base}}/publications
+Content-Type: application/json
+
+{
+  "title": "Работа с неверным автором",
+  "year": 2024,
+  "authorIds": [999]
+}
+
+### Несуществующая публикация -> 404
+GET {{base}}/publications/999
+
+### ---- Цитирования ----
+
+### Кто цитирует публикацию 1
+GET {{base}}/publications/1/citations
+
+### На кого ссылается публикация 4
+GET {{base}}/publications/4/references
+
+### Публикация 5 создаётся выше (запрос POST /publications); она ссылается на публикацию 3
+POST {{base}}/citations
+Content-Type: application/json
+
+{
+  "citingPublicationId": 5,
+  "citedPublicationId": 3
+}
+
+###
+GET {{base}}/citations/1
+
+###
+DELETE {{base}}/citations/7
+
+### Самоцитирование -> 400
+POST {{base}}/citations
+Content-Type: application/json
+
+{
+  "citingPublicationId": 1,
+  "citedPublicationId": 1
+}
+
+### Старая работа не может цитировать более новую -> 400
+POST {{base}}/citations
+Content-Type: application/json
+
+{
+  "citingPublicationId": 1,
+  "citedPublicationId": 4
+}
